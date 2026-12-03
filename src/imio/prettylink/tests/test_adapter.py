@@ -205,6 +205,24 @@ class TestPrettyLinkAdapter(IntegrationTestCase):
             u"<span class='pretty_link_content state-private'>Folder</span></a>",
         )
 
+    def test_getLink_caching_css_id(self):
+        """Cache takes the 'css_id' parameter into account, it is the id of the rendered tag."""
+        adapted = IPrettyLink(self.folder)
+        self.assertFalse(adapted.css_id)
+        self.assertFalse(u" id=" in adapted.getLink())
+        adapted.css_id = "folder-<anchor>"
+        # escaped as rendered using "structure"
+        self.assertEqual(
+            adapted.getLink(),
+            u"<a class='pretty_link' id='folder-&lt;anchor&gt;' title='Folder' "
+            u"href='http://nohost/plone/folder' target='_self'>"
+            u"<span class='pretty_link_content state-private'>Folder</span></a>",
+        )
+        # set on the <div> when not viewable
+        adapted.isViewable = False
+        self.assertTrue(adapted.getLink().startswith(
+            u"<div class='pretty_link' id='folder-&lt;anchor&gt;' title='Folder'>"))
+
     def test_getLink_caching_isViewable(self):
         """Cache takes the 'isViewable' parameter into account."""
         adapted = IPrettyLink(self.folder)

@@ -40,6 +40,7 @@ class PrettyLinkAdapter(object):
         additionalCSSClasses=[],
         isViewable=True,
         link_pattern=u"<div class='pretty_link'{0}>{1}<span class='pretty_link_content{2}'>{3}</span></div>",
+        css_id="",
         **kwargs
     ):
         self.context = context
@@ -63,6 +64,9 @@ class PrettyLinkAdapter(object):
         self.appendToUrl = appendToUrl
         # arbitrary css classes
         self.additionalCSSClasses = additionalCSSClasses
+        # id of the rendered tag, the link or the <div> when not viewable,
+        # an url ending with "#<css_id>" points to it
+        self.css_id = css_id
         self.kwargs = kwargs
         # we also manage the fact that we want to display an element that is
         # actually not reachable by current user...  In this case, we display
@@ -106,6 +110,7 @@ class PrettyLinkAdapter(object):
             self.appendToUrl,
             self.additionalCSSClasses,
             self.isViewable,
+            self.css_id,
             self.kwargs,
         )
 
@@ -130,14 +135,17 @@ class PrettyLinkAdapter(object):
         content = html.escape(content)
         title = html.escape(title).replace("'", "&apos;")
         self.target = html.escape(self.target)
+        id_attr = self.css_id and u" id='{0}'".format(html.escape(self.css_id)) or u""
+        title_attr = self.display_tag_title and u" title='{0}'".format(title) or u""
         if self.isViewable:
             url = self._get_url()
             css_classes = self.CSSClasses()
             return (
-                u"<a class='pretty_link{0}'{1} href='{2}' target='{3}'>{4}"
-                u"<span class='pretty_link_content{5}'>{6}</span></a>".format(
+                u"<a class='pretty_link{0}'{1}{2} href='{3}' target='{4}'>{5}"
+                u"<span class='pretty_link_content{6}'>{7}</span></a>".format(
                     css_classes.get("a"),
-                    self.display_tag_title and u" title='{0}'".format(title) or "",
+                    id_attr,
+                    title_attr,
                     url,
                     self.target,
                     icons_tag,
@@ -148,8 +156,9 @@ class PrettyLinkAdapter(object):
         else:
             # append the notViewableHelpMessage
             content = u"{0} {1}".format(content, self.notViewableHelpMessage)
+            # the first placeholder of link_pattern receives the attributes of the tag
             return self.link_pattern.format(
-                self.display_tag_title and u" title='{0}'".format(title) or "",
+                id_attr + title_attr,
                 icons_tag,
                 self.CSSClasses()["span"],
                 safe_text(content),

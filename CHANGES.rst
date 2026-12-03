@@ -10,6 +10,10 @@ Changelog
   (`string:contenttype/organization`): it is resolved by the `@@iconresolver`.
   Added Plone 6.2 test config.
   [chris-adam]
+- Added parameter `css_id` to `PrettyLinkAdapter`, the `id` of the rendered tag
+  (the link or the `<div>` when the element is not viewable) so an url
+  ending with `#<css_id>` points to it.
+  [gbastien]
 
 1.24 (2026-01-05)
 -----------------
