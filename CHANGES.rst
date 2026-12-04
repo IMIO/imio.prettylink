@@ -1,7 +1,7 @@
 Changelog
 =========
 
-1.25 (unreleased)
+1.25 (2026-12-04)
 -----------------
 
 - Use `zc.buildout=3.4`.
